@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 353 Group 06 — Wi-Fi Security Operations Centre</title>
+<style>
+  /* ============================================================
+     CS353 Group 06 — premium security-operations centre theme.
+     Dark glassmorphism, cyan/teal accent. Fully offline:
+     no external fonts, images, scripts or stylesheets.
+     ============================================================ */
+  :root{
+    --bg:#04070d; --bg2:#071120;
+    --glass:rgba(13,27,48,.62); --glass2:rgba(16,36,63,.55);
+    --line:rgba(94,200,235,.18); --line-strong:rgba(94,200,235,.38);
+    --ink:#e8f4ff; --muted:#93aec9; --faint:#5f7d9c;
+    --cyan:#22d3ee; --teal:#2dd4bf; --blue:#38bdf8;
+    --good:#34d399; --warn:#fbbf24; --orange:#fb923c; --bad:#f87171; --bad2:#ef4444;
+    --radius:20px;
+    --shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(160,225,255,.08);
+    --mono:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);background:var(--bg);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    font-size:17.5px;line-height:1.6;overflow-x:hidden;
+  }
+  /* Animated aurora + grid backdrop */
+  .backdrop{position:fixed;inset:0;z-index:-2;background:
+    radial-gradient(900px 520px at 12% -8%,rgba(34,211,238,.16),transparent 60%),
+    radial-gradient(820px 520px at 92% 4%,rgba(45,212,191,.12),transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%,rgba(56,189,248,.10),transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 55%)}
+  .backdrop::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(94,200,235,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(94,200,235,.05) 1px,transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 100%);
+            mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 100%)}
+  .backdrop::after{content:"";position:absolute;left:-20%;right:-20%;height:220px;top:-260px;
+    background:linear-gradient(180deg,transparent,rgba(34,211,238,.07),transparent);
+    animation:scan 9s linear infinite}
+  @keyframes scan{to{transform:translateY(130vh)}}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,.55)}50%{opacity:.75;box-shadow:0 0 0 7px rgba(52,211,153,0)}}
+  @keyframes floatIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes shimmer{to{background-position:200% center}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* ---------- Header ---------- */
+  header{max-width:1220px;margin:0 auto;padding:44px 22px 8px;animation:floatIn .8s ease both}
+  .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .kicker{display:flex;align-items:center;gap:10px;letter-spacing:.18em;text-transform:uppercase;
+    font-size:13px;font-weight:700;color:var(--cyan)}
+  .live-dot{width:10px;height:10px;border-radius:50%;background:var(--good);animation:pulse 2s infinite;flex:none}
+  .backend-pill{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;
+    color:var(--muted);background:var(--glass);border:1px solid var(--line);
+    border-radius:999px;padding:7px 16px;backdrop-filter:blur(12px)}
+  .backend-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--warn);animation:blink 1.2s infinite}
+  .backend-pill.ok .dot{background:var(--good);animation:pulse 2s infinite}
+  .backend-pill.down .dot{background:var(--bad2);animation:none}
+  h1{margin:20px 0 10px;font-size:clamp(34px,5.4vw,58px);line-height:1.08;font-weight:800;letter-spacing:-.01em}
+  h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--teal),var(--blue),var(--cyan));
+    background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shimmer 6s linear infinite}
+  .subtitle{color:var(--muted);max-width:880px;margin:0 0 22px;font-size:18.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);
+    border-radius:999px;padding:8px 16px;font-size:15px;backdrop-filter:blur(12px)}
+  .chip b{color:#fff}
+  .chip .tag{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:#04202b;background:linear-gradient(90deg,var(--cyan),var(--teal));border-radius:999px;padding:2px 9px}
+  .chip.warn-chip{border-color:rgba(251,191,36,.45);color:#fde68a}
+  nav.toc{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 4px}
+  nav.toc a{color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:600;
+    border:1px solid var(--line);border-radius:999px;padding:7px 15px;background:rgba(10,22,40,.45);
+    transition:.25s}
+  nav.toc a:hover{color:#04202b;background:linear-gradient(90deg,var(--cyan),var(--teal));
+    border-color:transparent;transform:translateY(-1px)}
+
+  .banner{max-width:1220px;margin:20px auto 0;padding:0 22px}
+  .banner>div{display:flex;gap:13px;align-items:flex-start;border-radius:16px;padding:16px 20px;
+    background:linear-gradient(90deg,rgba(251,191,36,.13),rgba(251,146,60,.07));
+    border:1px solid rgba(251,191,36,.45);color:#fde9c0;font-weight:600;backdrop-filter:blur(12px)}
+  .banner .ico{font-size:21px;line-height:1.3}
+
+  main{max-width:1220px;margin:0 auto;padding:26px 22px 44px;display:grid;gap:26px}
+  section{background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--line);
+    border-radius:var(--radius);padding:30px;box-shadow:var(--shadow);backdrop-filter:blur(16px);
+    opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;scroll-margin-top:22px}
+  section.in{opacity:1;transform:none}
+  .sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:6px}
+  .sec-num{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    font-family:var(--mono);font-weight:800;font-size:19px;color:#04202b;
+    background:linear-gradient(135deg,var(--cyan),var(--teal));
+    box-shadow:0 8px 24px rgba(34,211,238,.35)}
+  h2{margin:2px 0 4px;font-size:clamp(23px,3vw,30px);line-height:1.2}
+  h3{margin:24px 0 10px;font-size:20px;color:#cdeafe}
+  .muted{color:var(--muted)} .small{font-size:15px} .faint{color:var(--faint)}
+  code{font-family:var(--mono);font-size:.92em;background:rgba(34,211,238,.1);color:#a5f3fc;
+    padding:1px 7px;border-radius:6px;border:1px solid rgba(34,211,238,.18)}
+  label{display:block;font-weight:700;margin:16px 0 7px}
+  input[type=text]{width:100%;max-width:460px;padding:14px 16px;font-size:19px;font-family:var(--mono);
+    color:#fff;background:rgba(4,12,24,.72);border:1.5px solid var(--line-strong);border-radius:12px;transition:.25s}
+  input[type=text]:focus{outline:none;border-color:var(--cyan);
+    box-shadow:0 0 0 4px rgba(34,211,238,.18),0 0 24px rgba(34,211,238,.15)}
+  input[type=file]{color:var(--muted);font-size:16px}
+  input[type=file]::file-selector-button{background:rgba(34,211,238,.12);color:#a5f3fc;
+    border:1px solid var(--line-strong);border-radius:10px;padding:10px 18px;font-weight:700;
+    cursor:pointer;margin-right:12px;transition:.25s}
+  input[type=file]::file-selector-button:hover{background:rgba(34,211,238,.25)}
+  button{background:linear-gradient(92deg,var(--cyan),var(--teal));color:#04202b;border:0;border-radius:12px;
+    padding:14px 28px;font-size:18px;font-weight:800;cursor:pointer;transition:.25s;
+    box-shadow:0 10px 28px rgba(34,211,238,.28)}
+  button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 36px rgba(45,212,191,.4)}
+  button:active:not(:disabled){transform:none}
+  button:disabled{background:rgba(94,140,180,.28);color:#7d9bb8;cursor:not-allowed;box-shadow:none}
+  button.secondary{background:rgba(34,211,238,.08);color:#a5f3fc;border:1.5px solid var(--line-strong);box-shadow:none}
+  button.secondary:hover:not(:disabled){background:rgba(34,211,238,.18)}
+  .check{display:flex;gap:13px;align-items:flex-start;max-width:780px;margin:18px 0;
+    background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.35);border-radius:14px;padding:16px 18px}
+  .check input{width:25px;height:25px;margin-top:2px;flex:none;accent-color:var(--teal);cursor:pointer}
+  .check label{margin:0;cursor:pointer}
+  .note,.warnbox,.error{border-radius:14px;padding:16px 19px;margin:16px 0}
+  .note{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.3);color:#cdeafe}
+  .warnbox{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.42);color:#fde9c0}
+  .error{background:rgba(239,68,68,.1);border:1px solid rgba(248,113,113,.5);color:#fecaca;
+    animation:cardIn .4s ease both}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .assess-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:28px;align-items:start}
+  @media(max-width:900px){.grid2,.assess-grid{grid-template-columns:1fr}section{padding:22px}}
+  .scope-panel{background:rgba(4,12,24,.55);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .scope-panel h3{margin-top:0;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+  .port-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .port-chip{font-family:var(--mono);font-size:14px;border:1px solid var(--line-strong);
+    border-radius:9px;padding:5px 11px;color:#a5f3fc;background:rgba(34,211,238,.06)}
+  .scope-panel ul{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:15.5px}
+  .status-line{font-family:var(--mono);font-size:15px;color:var(--cyan);margin-left:14px}
+  .spinner{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(34,211,238,.3);
+    border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Assessment results: gauge, ports, findings ---------- */
+  .result-top{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:center;margin-top:8px}
+  @media(max-width:760px){.result-top{grid-template-columns:1fr;justify-items:center;text-align:center}}
+  .gauge-wrap{position:relative;width:290px;max-width:100%}
+  .gauge-wrap svg{width:100%;display:block;overflow:visible}
+  .gauge-track{fill:none;stroke:rgba(94,160,210,.16);stroke-width:17;stroke-linecap:round}
+  .gauge-arc{fill:none;stroke-width:17;stroke-linecap:round;stroke-dasharray:0 100;
+    transition:stroke-dasharray 1.4s cubic-bezier(.22,1,.36,1),stroke .5s;
+    filter:drop-shadow(0 0 10px rgba(34,211,238,.35))}
+  .gauge-centre{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+  .gauge-score{font-family:var(--mono);font-size:56px;font-weight:800;line-height:1}
+  .gauge-label{font-size:14px;letter-spacing:.22em;text-transform:uppercase;font-weight:800;margin-top:4px}
+  .gauge-scale{display:flex;justify-content:space-between;font-family:var(--mono);
+    font-size:13px;color:var(--faint);padding:0 6px}
+  .sev-counts{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+  .sev-count{font-size:14px;font-weight:700;border-radius:999px;padding:5px 14px;border:1px solid}
+  .sev-count.high{color:#fca5a5;border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.1)}
+  .sev-count.medium{color:#fdba74;border-color:rgba(251,146,60,.55);background:rgba(251,146,60,.1)}
+  .sev-count.low{color:#fcd34d;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+  .sev-count.info{color:#7dd3fc;border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.08)}
+  .sev-count.positive{color:#6ee7b7;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+  .ports-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:14px;margin:14px 0}
+  .port-card{border-radius:16px;padding:17px;border:1px solid var(--line);
+    background:rgba(4,12,24,.55);animation:cardIn .55s ease both;transition:.25s}
+  .port-card:hover{transform:translateY(-3px)}
+  .port-card.open{border-color:rgba(248,113,113,.6);
+    background:linear-gradient(160deg,rgba(239,68,68,.14),rgba(4,12,24,.55));
+    box-shadow:0 0 26px rgba(239,68,68,.16)}
+  .port-card .pnum{font-family:var(--mono);font-size:30px;font-weight:800;line-height:1.1}
+  .port-card.open .pnum{color:#fca5a5}.port-card.closed .pnum{color:#7d9bb8}
+  .port-card .psvc{color:var(--muted);font-size:14.5px;min-height:44px}
+  .port-card .pstat{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.06em;font-size:14px}
+  .port-card .pstat .dot{width:10px;height:10px;border-radius:50%}
+  .port-card.open .pstat{color:#f87171}.port-card.open .dot{background:var(--bad2);animation:blink 1.1s infinite}
+  .port-card.closed .pstat{color:var(--faint)}.port-card.closed .dot{background:#3d5a76}
+  .port-card .pms{font-family:var(--mono);font-size:13.5px;color:var(--faint);margin-top:3px}
+  .detail-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.detail-cards{grid-template-columns:1fr}}
+  .detail-card{background:rgba(4,12,24,.55);border:1px solid var(--line);border-radius:16px;
+    padding:18px 20px;animation:cardIn .55s ease both}
+  .detail-card h3{margin:0 0 10px;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+  .kv{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px dashed rgba(94,200,235,.14);font-size:16px}
+  .kv:last-child{border-bottom:0}.kv span{color:var(--muted)}.kv b{text-align:right;font-family:var(--mono);font-size:15px}
+  .finding{position:relative;border:1px solid var(--line);border-left:6px solid var(--faint);
+    background:rgba(4,12,24,.5);border-radius:0 16px 16px 0;padding:16px 20px;margin:12px 0;
+    animation:cardIn .55s ease both;transition:.25s}
+  .finding:hover{transform:translateX(4px)}
+  .finding.high{border-left-color:var(--bad2);box-shadow:inset 0 0 34px rgba(239,68,68,.07)}
+  .finding.medium{border-left-color:var(--orange)}
+  .finding.low{border-left-color:var(--warn)}
+  .finding.info{border-left-color:var(--blue)}
+  .finding.positive{border-left-color:var(--good);box-shadow:inset 0 0 34px rgba(52,211,153,.06)}
+  .finding p{margin:6px 0 0;color:var(--muted)}
+  .sev{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    padding:3px 11px;border-radius:999px;margin-right:10px;vertical-align:2px}
+  .sev.high{background:rgba(239,68,68,.18);color:#fca5a5}
+  .sev.medium{background:rgba(251,146,60,.18);color:#fdba74}
+  .sev.low{background:rgba(251,191,36,.16);color:#fcd34d}
+  .sev.info{background:rgba(56,189,248,.16);color:#7dd3fc}
+  .sev.positive{background:rgba(52,211,153,.16);color:#6ee7b7}
+
+  /* ---------- Checklist ring ---------- */
+  .checklist-layout{display:grid;grid-template-columns:250px 1fr;gap:30px;align-items:start}
+  @media(max-width:820px){.checklist-layout{grid-template-columns:1fr;justify-items:center}}
+  .ring-wrap{position:relative;width:220px;text-align:center}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-track{fill:none;stroke:rgba(94,160,210,.15);stroke-width:15}
+  .ring-arc{fill:none;stroke:url(#ringGrad);stroke-width:15;stroke-linecap:round;
+    transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1);
+    filter:drop-shadow(0 0 9px rgba(45,212,191,.45))}
+  .ring-centre{position:absolute;inset:0;display:grid;place-content:center}
+  .ring-pct{font-family:var(--mono);font-size:46px;font-weight:800;line-height:1}
+  .ring-sub{color:var(--muted);font-size:14.5px;margin-top:4px}
+  #checklist-verdict{color:var(--muted);text-align:center;max-width:240px}
+  .checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px;width:100%}
+  .checklist li{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);
+    border-radius:14px;padding:14px 17px;background:rgba(4,12,24,.45);transition:.3s;cursor:pointer}
+  .checklist li:hover{border-color:var(--line-strong);transform:translateX(3px)}
+  .checklist li.done{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.07)}
+  .checklist li.done label{color:#a7f3d0}
+  .checklist input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--teal);cursor:pointer}
+  .checklist label{margin:0;font-weight:500;cursor:pointer}
+
+  /* ---------- Passphrase meter ---------- */
+  .pass-card{background:rgba(4,12,24,.5);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .pass-card label{margin-top:0}
+  .pass-card input{max-width:none}
+  .meter{height:16px;border-radius:9px;background:rgba(94,160,210,.14);overflow:hidden;margin:18px 0 8px;
+    border:1px solid rgba(94,200,235,.14)}
+  .meter>div{height:100%;width:0;border-radius:9px;transition:width .7s cubic-bezier(.22,1,.36,1),background .4s}
+  .entropy-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .entropy-bits{font-family:var(--mono);font-size:40px;font-weight:800;line-height:1}
+  .verdict{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+  .class-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+  .class-chip{font-size:13px;font-family:var(--mono);border:1px solid var(--line-strong);
+    color:#a5f3fc;border-radius:999px;padding:3px 11px;background:rgba(34,211,238,.07)}
+  .crack{color:var(--muted)} .crack b{color:#fff}
+  .winner{margin-top:20px;text-align:center;font-weight:800;font-size:18px;border-radius:14px;
+    padding:15px 18px;background:linear-gradient(90deg,rgba(34,211,238,.13),rgba(45,212,191,.13));
+    border:1px solid rgba(45,212,191,.45);color:#99f6e4}
+
+  /* ---------- Handshake simulator ---------- */
+  .sim-label{background:linear-gradient(90deg,rgba(239,68,68,.22),rgba(251,146,60,.18));
+    border:1px solid rgba(248,113,113,.6);color:#fecaca;font-weight:800;text-align:center;
+    padding:13px;border-radius:14px;letter-spacing:.05em}
+  .actors{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:14px;align-items:center;margin:24px 0 6px}
+  .actor{border:1.5px solid var(--line-strong);border-radius:18px;padding:20px 14px;text-align:center;
+    background:linear-gradient(165deg,rgba(34,211,238,.1),rgba(4,12,24,.6));transition:.4s}
+  .actor b{font-size:21px;display:block}
+  .actor .role{color:var(--muted);font-size:14.5px}
+  .actor.active{border-color:var(--cyan);box-shadow:0 0 30px rgba(34,211,238,.3);transform:translateY(-3px)}
+  .channel{position:relative;height:64px}
+  .channel .wire{position:absolute;left:2%;right:2%;top:50%;height:2px;
+    background:repeating-linear-gradient(90deg,rgba(94,200,235,.5) 0 9px,transparent 9px 17px)}
+  .packet{position:absolute;top:50%;width:19px;height:19px;border-radius:50%;margin-top:-9.5px;
+    background:radial-gradient(circle at 35% 35%,#fff,var(--cyan) 55%,var(--teal));
+    box-shadow:0 0 20px rgba(34,211,238,.85);left:3%}
+  .packet.go-right{animation:flyR 1.15s cubic-bezier(.45,0,.3,1) both}
+  .packet.go-left{animation:flyL 1.15s cubic-bezier(.45,0,.3,1) both}
+  @keyframes flyR{from{left:3%}to{left:calc(97% - 19px)}}
+  @keyframes flyL{from{left:calc(97% - 19px)}to{left:3%}}
+  .channel .dir-label{position:absolute;left:0;right:0;top:-4px;text-align:center;
+    font-family:var(--mono);font-size:13.5px;color:var(--cyan);letter-spacing:.08em}
+  .msg{border:1.5px dashed rgba(94,200,235,.45);border-radius:16px;padding:22px 24px;
+    background:rgba(4,12,24,.5);min-height:158px}
+  .msg h3{margin:0 0 8px;color:#a5f3fc}
+  .msg p{margin:0;color:#c9def2}
+  .msg.swap{animation:cardIn .45s ease both}
+  .navrow{display:flex;gap:13px;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .step-dots{display:flex;gap:9px;margin:0 6px}
+  .step-dot{width:40px;height:40px;border-radius:50%;padding:0;font-family:var(--mono);font-size:16px;
+    background:rgba(34,211,238,.07);color:var(--muted);border:1.5px solid var(--line-strong);box-shadow:none}
+  .step-dot:hover{transform:translateY(-2px);box-shadow:none}
+  .step-dot.on{background:linear-gradient(135deg,var(--cyan),var(--teal));color:#04202b;border-color:transparent;
+    box-shadow:0 8px 22px rgba(34,211,238,.4)}
+  .step-dot.done{color:#6ee7b7;border-color:rgba(52,211,153,.55)}
+
+  /* ---------- Wireshark CSV ---------- */
+  .dropzone{border:2px dashed rgba(94,200,235,.4);border-radius:16px;padding:24px;
+    background:rgba(4,12,24,.4);text-align:center;transition:.3s}
+  .dropzone.drag{border-color:var(--cyan);background:rgba(34,211,238,.1);
+    box-shadow:0 0 34px rgba(34,211,238,.22)}
+  .dropzone label{margin:0 0 12px}
+  .stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0}
+  .stat-card{background:rgba(4,12,24,.55);border:1px solid var(--line);border-radius:16px;
+    padding:18px;text-align:center;animation:cardIn .55s ease both}
+  .stat-card .num{font-family:var(--mono);font-size:38px;font-weight:800;color:var(--cyan);line-height:1.1}
+  .stat-card .cap{color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 118px;gap:14px;align-items:center;margin:11px 0}
+  .bar-row .proto{font-family:var(--mono);font-weight:700;text-align:right}
+  .bar-row .count{font-family:var(--mono);color:var(--muted);font-size:15px}
+  .bar{height:27px;background:rgba(94,160,210,.13);border-radius:8px;overflow:hidden;
+    border:1px solid rgba(94,200,235,.12)}
+  .bar>div{height:100%;width:0;border-radius:8px;transition:width 1s cubic-bezier(.22,1,.36,1);
+    background:linear-gradient(90deg,var(--blue),var(--cyan),var(--teal));
+    box-shadow:0 0 16px rgba(34,211,238,.35)}
+  .bar.http-bar>div{background:linear-gradient(90deg,#f59e0b,#ef4444);box-shadow:0 0 16px rgba(239,68,68,.4)}
+  @media(max-width:640px){.bar-row{grid-template-columns:92px 1fr 84px}.actors{grid-template-columns:1fr;gap:8px}
+    .channel{height:44px;transform:rotate(90deg) scaleX(.8)}}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:16.5px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:11px 14px;text-align:left;vertical-align:top}
+  th{background:rgba(34,211,238,.13);color:#a5f3fc;letter-spacing:.04em}
+  td{font-family:var(--mono);font-size:15.5px}
+  tr:nth-child(even) td{background:rgba(56,189,248,.04)}
+
+  footer{max-width:1220px;margin:0 auto;padding:6px 22px 46px;color:var(--muted)}
+  footer .foot-card{border:1px solid var(--line);border-radius:var(--radius);padding:24px 28px;
+    background:var(--glass);backdrop-filter:blur(14px)}
+  #print-summary{display:none}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+    section{opacity:1;transform:none}
+  }
+  @media print{
+    body{background:#fff;font-size:14px;color:#000}
+    .backdrop,header,.banner,main,footer{display:none!important}
+    #print-summary{display:block;padding:24px;color:#000}
+    #print-summary h1{font-size:24px} #print-summary h2{font-size:19px;color:#000}
+    #print-summary table{font-size:13px}
+    #print-summary th,#print-summary td{border:1px solid #999;background:#fff;color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<header>
+  <div class="topbar">
+    <div class="kicker"><span class="live-dot"></span> CS 353 Information Security · NUST Balochistan Campus</div>
+    <div class="backend-pill" id="backend-pill"><span class="dot"></span><span id="backend-text">Checking local backend…</span></div>
+  </div>
+  <h1>Wi-Fi Security <span class="grad">Operations Centre</span></h1>
+  <p class="subtitle">Wi-Fi Security Assessment &amp; WPA2 Security Analysis — an authorized-lab dashboard for
+     checking our own router's management surface, hardening checklist, passphrase strength,
+     the WPA2 four-way handshake, and Wireshark evidence.</p>
+  <div class="chips">
+    <span class="chip"><b>Muhammad Hassan</b> <span class="tag">Group Leader</span></span>
+    <span class="chip"><b>Muhammad Ilyas</b> <span class="tag">Group 06</span></span>
+  </div>
+  <div class="chips">
+    <span class="chip">Lab router: <b>Huawei K562e-10</b></span>
+    <span class="chip">WPA2-PSK · 2.4&nbsp;GHz + 5&nbsp;GHz</span>
+    <span class="chip warn-chip">Key finding: readable HTTP router-management stream (unencrypted HTTP admin)</span>
+    <span class="chip">No handshake capture — simulator is labelled simulation</span>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#assess-section">1 · Router assessment</a>
+    <a href="#checklist-section">2 · Secure AP checklist</a>
+    <a href="#pass-section">3 · Passphrase comparator</a>
+    <a href="#sim-section">4 · Handshake simulator</a>
+    <a href="#csv-section">5 · Wireshark CSV</a>
+    <a href="#print-section">6 · Print summary</a>
+  </nav>
+</header>
+
+<div class="banner"><div>
+  <span class="ico" aria-hidden="true">⚠</span>
+  <span>Authorized use only: assess your own router or a lab network you have explicit permission to test.
+  Never scan campus or public networks. This tool makes no login attempts and sends no credentials —
+  private/lab IPs only.</span>
+</div></div>
+
+<main>
+  <!-- 1. Router assessment -->
+  <section id="assess-section">
+    <div class="sec-head"><div class="sec-num">01</div><div>
+      <h2>Router assessment <span class="muted" style="font-size:.62em;font-weight:600">(your own / lab router)</span></h2>
+      <p class="muted" style="margin:0">One connection per management port, a plain-HTTP banner read if present,
+      and a TLS handshake on 443. Never a login, never a password.</p>
+    </div></div>
+    <div class="assess-grid">
+      <div>
+        <label for="ip">Router IP address</label>
+        <input type="text" id="ip" placeholder="192.168.1.1" autocomplete="off" spellcheck="false">
+        <div class="check">
+          <input type="checkbox" id="authorized">
+          <label for="authorized">I own this router / have permission to test this lab network.</label>
+        </div>
+        <button id="assess-btn" disabled>▶ Assess router</button>
+        <span id="assess-status" class="status-line" role="status"></span>
+        <div class="note small"><strong>Why is a local backend needed?</strong> A browser-only HTML page cannot
+        scan a router: browsers give pages no raw TCP sockets, and CORS blocks most cross-origin requests.
+        That is why this dashboard talks to the small local Python server (<code>server.py</code>) running on
+        your own laptop, which makes the few permitted connections for you. The server binds to
+        <code>127.0.0.1</code> only and rejects public IPs before connecting.</div>
+      </div>
+      <div class="scope-panel">
+        <h3>Assessment scope</h3>
+        <div class="port-chips">
+          <span class="port-chip">80 · HTTP</span><span class="port-chip">443 · HTTPS</span>
+          <span class="port-chip">53 · DNS</span><span class="port-chip">22 · SSH</span>
+          <span class="port-chip">23 · Telnet</span>
+        </div>
+        <ul>
+          <li>Private (RFC&nbsp;1918) or loopback IPs only — public IPs and hostnames are rejected.</li>
+          <li>Authorization checkbox required before any connection.</li>
+          <li>HTTP headers + HTTPS/TLS version &amp; certificate expiry, read-only.</li>
+          <li>No credentials, no brute force, nothing stored.</li>
+        </ul>
+      </div>
+    </div>
+    <div id="assess-error"></div>
+    <div id="assess-results"></div>
+  </section>
+
+  <!-- 2. Checklist -->
+  <section id="checklist-section">
+    <div class="sec-head"><div class="sec-num">02</div><div>
+      <h2>Secure access-point configuration checklist</h2>
+      <p class="muted" style="margin:0">Tick each item you have verified on the lab router.
+      Stored only in this page — nothing is sent anywhere.</p>
+    </div></div>
+    <div class="checklist-layout">
+      <div>
+        <div class="ring-wrap">
+          <svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true">
+            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#2dd4bf"/>
+            </linearGradient></defs>
+            <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+            <circle class="ring-arc" id="checklist-ring" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <div class="ring-centre">
+            <div class="ring-pct" id="checklist-pct">0%</div>
+            <div class="ring-sub" id="checklist-score">0 / 10 verified</div>
+          </div>
+        </div>
+        <p id="checklist-verdict"></p>
+      </div>
+      <ul class="checklist" id="checklist"></ul>
+    </div>
+  </section>
+
+  <!-- 3. Passphrase comparator -->
+  <section id="pass-section">
+    <div class="sec-head"><div class="sec-num">03</div><div>
+      <h2>Synthetic passphrase comparator</h2>
+      <p class="muted" style="margin:0">Why passphrase length decides how hard an offline attack on a
+      captured handshake would be.</p>
+    </div></div>
+    <div class="warnbox"><strong>Synthetic examples only — never type your real Wi-Fi password here</strong>
+    (or anywhere except your own router). Nothing typed here is sent to the server; the maths runs in your browser.</div>
+    <div class="grid2">
+      <div class="pass-card">
+        <label for="pass-a">Synthetic passphrase A</label>
+        <input type="text" id="pass-a" value="password123" autocomplete="off">
+        <div id="pass-a-out"></div>
+      </div>
+      <div class="pass-card">
+        <label for="pass-b">Synthetic passphrase B</label>
+        <input type="text" id="pass-b" value="River!Lantern-42-Quiet" autocomplete="off">
+        <div id="pass-b-out"></div>
+      </div>
+    </div>
+    <div class="winner" id="pass-winner" role="status"></div>
+    <p class="small muted">Entropy estimate = length × log<sub>2</sub>(charset size), assuming random choice from the
+    classes present — an upper bound; human-chosen phrases are weaker. Crack-time illustration assumes a rough
+    <strong>10,000 guesses/second</strong> offline rate against WPA2's PBKDF2-HMAC-SHA1 with
+    <strong>4,096 iterations</strong> (the deliberate slowness that makes each guess expensive) and searching half
+    the keyspace on average. Real rates vary hugely with hardware; treat times as an illustration, not a promise.</p>
+  </section>
+
+  <!-- 4. Handshake simulator -->
+  <section id="sim-section">
+    <div class="sec-head"><div class="sec-num">04</div><div>
+      <h2>WPA2 four-way handshake — step-through</h2>
+      <p class="muted" style="margin:0">How client and access point prove they share the passphrase
+      without ever sending it.</p>
+    </div></div>
+    <div class="sim-label">SIMULATION — explanation only, not a live capture (no handshake was captured in our lab work)</div>
+    <div class="actors">
+      <div class="actor" id="actor-client"><b>Supplicant</b><span class="role">the client (phone / laptop)</span></div>
+      <div class="channel" aria-hidden="true">
+        <div class="dir-label" id="sim-dir"></div>
+        <div class="wire"></div>
+        <div class="packet" id="sim-packet"></div>
+      </div>
+      <div class="actor" id="actor-ap"><b>Authenticator</b><span class="role">the access point (router)</span></div>
+    </div>
+    <div class="msg" id="sim-msg"></div>
+    <div class="navrow">
+      <button class="secondary" id="sim-back">← Back</button>
+      <div class="step-dots" id="sim-dots" role="group" aria-label="Handshake steps"></div>
+      <strong id="sim-step"></strong>
+      <button id="sim-next">Next →</button>
+      <button class="secondary" id="sim-play">▶ Auto-play</button>
+    </div>
+    <p class="small muted">Before the handshake, both sides derive the same <strong>PMK</strong> (Pairwise Master Key)
+    from the passphrase + SSID using PBKDF2 (4,096 iterations). The passphrase itself is never sent. The handshake
+    proves both sides hold the PMK and builds fresh session keys (<strong>PTK</strong>) without revealing it.</p>
+  </section>
+
+  <!-- 5. Wireshark CSV -->
+  <section id="csv-section">
+    <div class="sec-head"><div class="sec-num">05</div><div>
+      <h2>Wireshark CSV import</h2>
+      <p class="muted" style="margin:0">Export from Wireshark via <em>File → Export Packet Dissections → As CSV</em>,
+      then load it here. Parsing happens in your browser only — the file never leaves this page.</p>
+    </div></div>
+    <div class="dropzone" id="csv-drop">
+      <label for="csv-file">Choose or drop a Wireshark CSV export</label>
+      <input type="file" id="csv-file" accept=".csv,text/csv">
+      <p class="small muted" style="margin:14px 0 0">No file handy?
+        <button class="secondary" id="csv-sample" style="padding:9px 20px;font-size:16px">Load synthetic sample</button>
+        <span class="faint">(same synthetic data as <code>data/sample_wireshark_export.csv</code> — private IPs, not a real capture)</span></p>
+    </div>
+    <div id="csv-error"></div>
+    <div id="csv-results"></div>
+  </section>
+
+  <!-- 6. Print -->
+  <section id="print-section">
+    <div class="sec-head"><div class="sec-num">06</div><div>
+      <h2>Printable assessment summary</h2>
+      <p class="muted" style="margin:0">Prints a clean one-page summary of the router assessment,
+      findings and checklist progress.</p>
+    </div></div>
+    <button id="print-btn">🖨 Print summary</button>
+  </section>
+</main>
+
+<footer><div class="foot-card">
+  <p style="margin-top:0"><strong style="color:#fff">How to run:</strong> in the <code>src</code> folder run
+  <code>python server.py</code> (Windows/Ubuntu, Python 3, no installs), then open <code>http://127.0.0.1:8000</code>.
+  Stop with Ctrl+C.</p>
+  <p class="small" style="margin-bottom:0">Honest limits: this checks a handful of ports on one private IP from your
+  laptop. “Not open” can mean closed or filtered. It does not capture handshakes, test passwords, or audit the
+  whole network. Authorized lab use only. · CS 353 Group 06 — Muhammad Hassan (Group Leader), Muhammad Ilyas ·
+  NUST Balochistan Campus.</p>
+</div></footer>
+
+<div id="print-summary"></div>
+
+<script>
+"use strict";
+/* CS353 Group 06 dashboard logic. Vanilla JS, fully offline.
+   Sections: backend health, assessment, checklist, passphrase
+   entropy, handshake simulator, Wireshark CSV parsing, print. */
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+
+/* Reveal sections as they scroll into view. */
+if("IntersectionObserver" in window){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+  },{threshold:.08});
+  document.querySelectorAll("section").forEach(function(s){ io.observe(s); });
+}else{
+  document.querySelectorAll("section").forEach(function(s){ s.classList.add("in"); });
+}
+
+/* ---------- Backend health pill (GET /api/health) ---------- */
+(function(){
+  var pill = $("backend-pill"), text = $("backend-text");
+  fetch("/api/health").then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.status === "ok"){
+      pill.classList.add("ok");
+      text.textContent = "Backend online · 127.0.0.1 · private/lab IPs only";
+    }else{ throw new Error("unexpected response"); }
+  }).catch(function(){
+    pill.classList.add("down");
+    text.textContent = "Backend not detected — run: python server.py";
+  });
+})();
+
+/* ---------- 1. Router assessment (POST /api/assess) ---------- */
+var lastAssessment = null;
+var ipInput = $("ip"), authBox = $("authorized"),
+    assessBtn = $("assess-btn"), assessStatus = $("assess-status");
+
+authBox.addEventListener("change", function(){ assessBtn.disabled = !authBox.checked; });
+ipInput.addEventListener("keydown", function(ev){
+  if(ev.key === "Enter" && !assessBtn.disabled) assessBtn.click();
+});
+
+assessBtn.addEventListener("click", function(){
+  var ip = ipInput.value.trim() || ipInput.placeholder;
+  $("assess-error").innerHTML = "";
+  $("assess-results").innerHTML = "";
+  assessBtn.disabled = true;
+  assessStatus.innerHTML = '<span class="spinner"></span>Assessing ' + esc(ip) + " …";
+  fetch("/api/assess", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ip: ip, authorized: authBox.checked})
+  }).then(function(res){
+    return res.json().then(function(data){ return {ok: res.ok, data: data}; });
+  }).then(function(r){
+    assessStatus.textContent = "";
+    assessBtn.disabled = !authBox.checked;
+    if(!r.ok){
+      $("assess-error").innerHTML =
+        '<div class="error"><strong>Assessment refused:</strong> ' + esc(r.data.error || "unknown error") + "</div>";
+      return;
+    }
+    lastAssessment = r.data;
+    renderAssessment(r.data);
+  }).catch(function(err){
+    assessStatus.textContent = "";
+    assessBtn.disabled = !authBox.checked;
+    $("assess-error").innerHTML =
+      '<div class="error"><strong>Could not reach the local backend.</strong> Is <code>python server.py</code> ' +
+      'running, and did you open this page via http://127.0.0.1:8000 ? (' + esc(err.message) + ")</div>";
+  });
+});
+
+function riskColour(score){
+  return score >= 60 ? "#f87171" : score >= 30 ? "#fb923c" : score >= 10 ? "#fbbf24" : "#34d399";
+}
+
+function renderAssessment(d){
+  var colour = riskColour(d.risk.score);
+  /* Severity summary counts */
+  var counts = {};
+  d.findings.forEach(function(f){ counts[f.severity] = (counts[f.severity] || 0) + 1; });
+  var sevHtml = ["high","medium","low","info","positive"].filter(function(s){ return counts[s]; })
+    .map(function(s){ return '<span class="sev-count ' + s + '">' + counts[s] + " " + s + "</span>"; }).join("");
+
+  var html = "<h3>Results for " + esc(d.ip) + "</h3>";
+  html += '<div class="result-top"><div class="gauge-wrap">' +
+    '<svg viewBox="0 0 200 118" aria-hidden="true">' +
+    '<path class="gauge-track" d="M22,104 A82,82 0 0 1 178,104" pathLength="100"></path>' +
+    '<path class="gauge-arc" id="gauge-arc" d="M22,104 A82,82 0 0 1 178,104" pathLength="100" stroke="' + colour + '"></path>' +
+    "</svg>" +
+    '<div class="gauge-centre"><div class="gauge-score" id="gauge-score" style="color:' + colour + '">0</div>' +
+    '<div class="gauge-label" style="color:' + colour + '">' + esc(d.risk.label) + " risk</div></div>" +
+    '<div class="gauge-scale"><span>0</span><span>50</span><span>100</span></div></div>' +
+    "<div><p style='margin-top:0'><strong>Risk score " + d.risk.score + " / 100 — " + esc(d.risk.label) + "</strong> " +
+    '<span class="muted">(simple documented scoring in server.py: Telnet +50, HTTP admin +35, ' +
+    "SSH +10, HTTPS available −15; a teaching aid, not a professional rating)</span></p>" +
+    '<div class="sev-counts">' + sevHtml + "</div>" +
+    '<p class="muted" style="margin:0">' + d.open_ports.length + " of " + d.ports.length +
+    " checked ports open" + (d.open_ports.length ? " (" + d.open_ports.join(", ") + ")" : "") +
+    ". Completed in " + esc(d.duration_seconds) + " s. " + esc(d.scope_note) + "</p></div></div>";
+
+  /* Open-ports visual grid */
+  html += "<h3>Management ports</h3><div class='ports-grid'>";
+  d.ports.forEach(function(p, i){
+    html += '<div class="port-card ' + (p.open ? "open" : "closed") + '" style="animation-delay:' + (i * 0.09) + 's">' +
+      '<div class="pnum">' + p.port + '</div><div class="psvc">' + esc(p.service) + "</div>" +
+      '<div class="pstat"><span class="dot"></span>' + (p.open ? "OPEN" : "NOT OPEN") + "</div>" +
+      '<div class="pms">' + (p.connect_ms == null ? "no connection" : "connected in " + p.connect_ms + " ms") + "</div></div>";
+  });
+  html += "</div>";
+
+  /* HTTP / TLS detail cards */
+  if(d.http || d.https){
+    html += '<div class="detail-cards">';
+    if(d.http){
+      html += '<div class="detail-card"><h3>HTTP check · no login attempted</h3>' +
+        (d.http.reachable
+          ? '<div class="kv"><span>Status code</span><b>' + esc(d.http.status_code) + "</b></div>" +
+            (d.http.server_header ? '<div class="kv"><span>Server header</span><b>' + esc(d.http.server_header) + "</b></div>" : "") +
+            '<div class="kv"><span>Auth challenge present</span><b>' + (d.http.auth_challenge_present ? "yes" : "no") + "</b></div>" +
+            '<div class="kv"><span>Redirects to HTTPS</span><b>' + (d.http.redirects_to_https ? "yes" : "no") + "</b></div>"
+          : "<p class='muted'>" + esc(d.http.error || "HTTP request failed") + "</p>") + "</div>";
+    }
+    if(d.https){
+      html += '<div class="detail-card"><h3>HTTPS / TLS check</h3>' +
+        (d.https.reachable
+          ? '<div class="kv"><span>TLS version</span><b>' + esc(d.https.tls_version) + "</b></div>" +
+            (d.https.cipher ? '<div class="kv"><span>Cipher</span><b>' + esc(d.https.cipher) + "</b></div>" : "") +
+            (d.https.certificate_not_after ? '<div class="kv"><span>Certificate expires</span><b>' + esc(d.https.certificate_not_after) + "</b></div>" : "") +
+            '<p class="muted small" style="margin:10px 0 0">' + esc(d.https.note || "") + "</p>"
+          : "<p class='muted'>" + esc(d.https.error || "TLS handshake failed") + "</p>") + "</div>";
+    }
+    html += "</div>";
+  }
+
+  /* Findings, staggered by severity order as returned */
+  html += "<h3>Findings</h3>";
+  d.findings.forEach(function(f, i){
+    html += '<div class="finding ' + esc(f.severity) + '" style="animation-delay:' + (i * 0.12) + 's">' +
+            '<span class="sev ' + esc(f.severity) + '">' + esc(f.severity) + "</span><strong>" +
+            esc(f.title) + "</strong><p>" + esc(f.detail) + "</p></div>";
+  });
+  $("assess-results").innerHTML = html;
+
+  /* Animate gauge arc + count the score up */
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    var arc = $("gauge-arc");
+    if(arc) arc.style.strokeDasharray = d.risk.score + " 100";
+  });});
+  var scoreEl = $("gauge-score"), target = d.risk.score, t0 = null;
+  function tick(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / 1300);
+    scoreEl.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  if(scoreEl) requestAnimationFrame(tick);
+}
+
+/* ---------- 2. Secure AP checklist (progress ring) ---------- */
+var CHECKLIST = [
+  "WPA2-AES or WPA3 enabled (not WEP, not WPA/TKIP, not open)",
+  "WPS disabled (PIN and push-button)",
+  "Router firmware updated to the latest vendor release",
+  "HTTPS admin used; plain-HTTP admin disabled if possible",
+  "Remote (WAN-side) administration disabled",
+  "Guest network enabled with client isolation for visitors/IoT",
+  "Strong, unique Wi-Fi passphrase (long, not reused elsewhere)",
+  "Separate strong admin password (not the Wi-Fi passphrase, not default)",
+  "Connected-client list reviewed; unknown devices investigated",
+  "Unused services disabled (Telnet, FTP, UPnP if not needed)"
+];
+var checklistEl = $("checklist");
+CHECKLIST.forEach(function(text, i){
+  var li = document.createElement("li");
+  li.innerHTML = '<input type="checkbox" id="chk-' + i + '"><label for="chk-' + i + '">' + esc(text) + "</label>";
+  li.addEventListener("click", function(ev){
+    if(ev.target.tagName !== "INPUT" && ev.target.tagName !== "LABEL"){
+      var box = li.querySelector("input"); box.checked = !box.checked; renderChecklist();
+    }
+  });
+  checklistEl.appendChild(li);
+});
+function checklistState(){
+  var boxes = checklistEl.querySelectorAll("input[type=checkbox]");
+  var done = 0; boxes.forEach(function(b){ if(b.checked) done++; });
+  return {done: done, total: boxes.length, pct: Math.round(100 * done / boxes.length)};
+}
+var RING_C = 2 * Math.PI * 96; /* r = 96 in the SVG */
+function renderChecklist(){
+  var s = checklistState();
+  var ring = $("checklist-ring");
+  ring.style.strokeDasharray = RING_C;
+  ring.style.strokeDashoffset = RING_C * (1 - s.pct / 100);
+  $("checklist-pct").textContent = s.pct + "%";
+  $("checklist-score").textContent = s.done + " / " + s.total + " verified";
+  $("checklist-verdict").textContent =
+    s.pct === 100 ? "Excellent — re-check after every firmware/config change." :
+    s.pct >= 80 ? "Good — close the remaining gaps." :
+    s.pct >= 50 ? "Partially hardened — keep going." : "Start with WPA2/WPA3, WPS off, and strong passwords.";
+  checklistEl.querySelectorAll("li").forEach(function(li){
+    li.classList.toggle("done", li.querySelector("input").checked);
+  });
+}
+checklistEl.addEventListener("change", renderChecklist);
+renderChecklist();
+
+/* ---------- 3. Synthetic passphrase comparator ---------- */
+var GUESSES_PER_SECOND = 10000; /* stated rough offline assumption */
+function entropyOf(pw){
+  if(!pw) return {bits: 0, charset: 0, classes: []};
+  var classes = [], charset = 0;
+  if(/[a-z]/.test(pw)){ classes.push("lowercase"); charset += 26; }
+  if(/[A-Z]/.test(pw)){ classes.push("uppercase"); charset += 26; }
+  if(/[0-9]/.test(pw)){ classes.push("digits"); charset += 10; }
+  if(/[^A-Za-z0-9\s]/.test(pw)){ classes.push("symbols"); charset += 32; }
+  if(/\s/.test(pw)){ classes.push("space"); charset += 1; }
+  var bits = charset > 1 ? pw.length * Math.log2(charset) : 0;
+  return {bits: bits, charset: charset, classes: classes};
+}
+function humanTime(seconds){
+  if(!isFinite(seconds)) return "effectively forever";
+  var units = [["year", 31557600], ["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
+  for(var i = 0; i < units.length; i++){
+    if(seconds >= units[i][1]){
+      var v = seconds / units[i][1];
+      var shown = v >= 1e12 ? v.toExponential(1) : Math.round(v).toLocaleString("en-US");
+      return shown + " " + units[i][0] + (v >= 2 ? "s" : "");
+    }
+  }
+  return "under a second";
+}
+function strengthColour(bits){
+  return bits >= 80 ? "#34d399" : bits >= 60 ? "#2dd4bf" : bits >= 40 ? "#fbbf24" : "#f87171";
+}
+function renderPassphrase(inputId, outId){
+  var pw = $(inputId).value;
+  var e = entropyOf(pw);
+  /* Average search = half the keyspace: 2^(bits-1) guesses. */
+  var seconds = Math.pow(2, e.bits - 1) / GUESSES_PER_SECOND;
+  var verdict = e.bits >= 80 ? "Strong (synthetic example)" : e.bits >= 60 ? "Reasonable" :
+                e.bits >= 40 ? "Weak-ish" : "Weak";
+  var colour = strengthColour(e.bits);
+  var pct = Math.min(100, Math.round(100 * e.bits / 128)); /* meter scaled to 128 bits */
+  $(outId).innerHTML =
+    '<div class="meter"><div style="width:' + pct + "%;background:linear-gradient(90deg," + colour + "," + colour + 'cc);box-shadow:0 0 16px ' + colour + '66"></div></div>' +
+    '<div class="entropy-row"><span class="entropy-bits" style="color:' + colour + '">' + e.bits.toFixed(1) +
+    '</span><span class="muted">bits of entropy</span><span class="verdict" style="color:' + colour + '">' + verdict + "</span></div>" +
+    '<div class="class-chips">' +
+      (e.classes.length ? e.classes.map(function(c){ return '<span class="class-chip">' + esc(c) + "</span>"; }).join("")
+                        : '<span class="class-chip">no characters</span>') +
+    "</div>" +
+    '<p class="crack" style="margin:6px 0 0">Length <b>' + pw.length + "</b> · charset ≈ <b>" + e.charset +
+    "</b><br>Rough crack time at " + GUESSES_PER_SECOND.toLocaleString("en-US") +
+    " guesses/s: <b>" + humanTime(seconds) + '</b> <span class="faint small">(illustration only)</span></p>';
+  return e.bits;
+}
+function renderPassphrases(){
+  var a = renderPassphrase("pass-a", "pass-a-out");
+  var b = renderPassphrase("pass-b", "pass-b-out");
+  var w = $("pass-winner");
+  if(Math.abs(a - b) < 0.05){
+    w.textContent = "Dead heat — both synthetic examples carry about the same entropy.";
+  }else{
+    var winner = a > b ? "A" : "B", diff = Math.abs(a - b);
+    w.innerHTML = "Synthetic passphrase " + winner + " wins by " + diff.toFixed(1) + " bits — about " +
+      Math.pow(2, diff).toExponential(1).replace("e+", "×10^") + "× more guesses to search on average.";
+  }
+}
+["pass-a", "pass-b"].forEach(function(id){ $(id).addEventListener("input", renderPassphrases); });
+renderPassphrases();
+
+/* ---------- 4. WPA2 four-way handshake simulator ---------- */
+var SIM = [
+  {dir: "AP ──▶ CLIENT", fromAp: true, title: "Message 1 — Authenticator → Supplicant",
+   body: "The access point sends its random <strong>ANonce</strong>. No keys yet: this nonce will make the session keys fresh and unique. The supplicant now has ANonce + its own SNonce + both MAC addresses + the PMK, so it can derive the <strong>PTK</strong> (Pairwise Transient Key)."},
+  {dir: "CLIENT ──▶ AP", fromAp: false, title: "Message 2 — Supplicant → Authenticator",
+   body: "The client replies with its random <strong>SNonce</strong> and a <strong>MIC</strong> (Message Integrity Code) computed with part of the PTK. A correct MIC proves the client knows the PMK — i.e. the passphrase — without ever sending it. The AP can now derive the same PTK and verify the MIC."},
+  {dir: "AP ──▶ CLIENT", fromAp: true, title: "Message 3 — Authenticator → Supplicant",
+   body: "The AP sends the <strong>GTK</strong> (Group Temporal Key, for broadcast/multicast traffic), encrypted with part of the PTK, plus its own MIC. This proves the AP also knows the PMK and tells the client to install the keys."},
+  {dir: "CLIENT ──▶ AP", fromAp: false, title: "Message 4 — Supplicant → Authenticator",
+   body: "The client sends a final MIC as acknowledgement and installs the PTK + GTK. From now on, data frames are encrypted with the PTK (AES-CCMP in WPA2). Note: a captured handshake lets an attacker test passphrase guesses <em>offline</em> against the MIC — which is why passphrase length matters (see section 3). We did not capture a handshake in our lab work; this is a simulation."}
+];
+var simIndex = 0, simTimer = null;
+var dotsEl = $("sim-dots");
+SIM.forEach(function(_, i){
+  var b = document.createElement("button");
+  b.className = "step-dot"; b.textContent = i + 1;
+  b.setAttribute("aria-label", "Go to handshake message " + (i + 1));
+  b.addEventListener("click", function(){ stopAutoPlay(); simIndex = i; renderSim(); });
+  dotsEl.appendChild(b);
+});
+function renderSim(){
+  var s = SIM[simIndex];
+  $("sim-dir").textContent = s.dir;
+  /* Restart the packet flight animation in the right direction. */
+  var packet = $("sim-packet");
+  packet.classList.remove("go-right", "go-left");
+  void packet.offsetWidth; /* reflow so the animation restarts */
+  packet.classList.add(s.fromAp ? "go-left" : "go-right");
+  $("actor-ap").classList.toggle("active", s.fromAp);
+  $("actor-client").classList.toggle("active", !s.fromAp);
+  var msg = $("sim-msg");
+  msg.innerHTML = "<h3>" + esc(s.title) + "</h3><p>" + s.body + "</p>";
+  msg.classList.remove("swap"); void msg.offsetWidth; msg.classList.add("swap");
+  $("sim-step").textContent = "Step " + (simIndex + 1) + " of " + SIM.length;
+  $("sim-back").disabled = simIndex === 0;
+  $("sim-next").disabled = simIndex === SIM.length - 1;
+  dotsEl.querySelectorAll(".step-dot").forEach(function(d, i){
+    d.classList.toggle("on", i === simIndex);
+    d.classList.toggle("done", i < simIndex);
+  });
+}
+function stopAutoPlay(){
+  if(simTimer){ clearInterval(simTimer); simTimer = null; $("sim-play").textContent = "▶ Auto-play"; }
+}
+$("sim-back").addEventListener("click", function(){ stopAutoPlay(); if(simIndex > 0){ simIndex--; renderSim(); } });
+$("sim-next").addEventListener("click", function(){ stopAutoPlay(); if(simIndex < SIM.length - 1){ simIndex++; renderSim(); } });
+$("sim-play").addEventListener("click", function(){
+  if(simTimer){ stopAutoPlay(); return; }
+  if(simIndex === SIM.length - 1) simIndex = 0;
+  renderSim();
+  $("sim-play").textContent = "⏸ Pause";
+  simTimer = setInterval(function(){
+    if(simIndex >= SIM.length - 1){ stopAutoPlay(); return; }
+    simIndex++; renderSim();
+  }, 4200);
+});
+renderSim();
+
+/* ---------- 5. Wireshark CSV import (client-side) ---------- */
+/* Small CSV parser that respects quoted fields containing commas. */
+function parseCsv(text){
+  var rows = [], row = [], field = "", inQuotes = false, i, c;
+  for(i = 0; i < text.length; i++){
+    c = text[i];
+    if(inQuotes){
+      if(c === '"'){ if(text[i + 1] === '"'){ field += '"'; i++; } else inQuotes = false; }
+      else field += c;
+    } else if(c === '"'){ inQuotes = true; }
+    else if(c === ","){ row.push(field); field = ""; }
+    else if(c === "\n" || c === "\r"){
+      if(c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = ""; rows.push(row); row = [];
+    } else field += c;
+  }
+  if(field !== "" || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(v){ return v.trim() !== ""; }); });
+}
+function analyseCsv(text){
+  var rows = parseCsv(text);
+  if(rows.length < 2) throw new Error("CSV needs a header row plus at least one data row.");
+  var header = rows[0].map(function(h){ return h.trim().replace(/^"|"$/g, "").toLowerCase(); });
+  var srcIdx = header.indexOf("source"), protoIdx = header.indexOf("protocol");
+  if(srcIdx < 0 || protoIdx < 0)
+    throw new Error("CSV must contain Source and Protocol columns (Wireshark: File → Export Packet Dissections → As CSV).");
+  var protocols = {}, talkers = {}, total = 0;
+  rows.slice(1).forEach(function(r){
+    var proto = (r[protoIdx] || "").trim(), src = (r[srcIdx] || "").trim();
+    if(!proto && !src) return;
+    total++;
+    if(proto) protocols[proto] = (protocols[proto] || 0) + 1;
+    if(src) talkers[src] = (talkers[src] || 0) + 1;
+  });
+  if(total === 0) throw new Error("No data rows found in that CSV.");
+  return {total: total, protocols: protocols, talkers: talkers};
+}
+function sortedEntries(obj){
+  return Object.keys(obj).map(function(k){ return [k, obj[k]]; })
+    .sort(function(a, b){ return b[1] - a[1]; });
+}
+function renderCsv(text, sourceLabel){
+  $("csv-error").innerHTML = "";
+  try{
+    var a = analyseCsv(text);
+    var protos = sortedEntries(a.protocols);
+    var talkers = sortedEntries(a.talkers);
+    var max = protos.length ? protos[0][1] : 1;
+    var html = '<div class="stat-cards">' +
+      '<div class="stat-card"><div class="num">' + a.total + '</div><div class="cap">Packets</div></div>' +
+      '<div class="stat-card"><div class="num">' + protos.length + '</div><div class="cap">Protocols</div></div>' +
+      '<div class="stat-card"><div class="num">' + esc(protos[0][0]) + '</div><div class="cap">Top protocol</div></div>' +
+      '<div class="stat-card"><div class="num" style="font-size:26px;padding-top:8px">' + esc(talkers[0][0]) +
+      '</div><div class="cap">Top talker · ' + talkers[0][1] + ' packets</div></div></div>';
+    if(sourceLabel) html += '<p class="small muted">Source: ' + esc(sourceLabel) + "</p>";
+    html += "<h3>Protocol chart</h3>";
+    protos.forEach(function(p){
+      var share = (100 * p[1] / a.total).toFixed(1);
+      html += '<div class="bar-row"><span class="proto">' + esc(p[0]) + '</span>' +
+        '<div class="bar' + (p[0] === "HTTP" ? " http-bar" : "") + '"><div data-w="' +
+        Math.round(100 * p[1] / max) + '"></div></div>' +
+        '<span class="count">' + p[1] + " pkts · " + share + "%</span></div>";
+    });
+    html += "<table><tr><th>Protocol</th><th>Packets</th><th>Share</th></tr>";
+    protos.forEach(function(p){
+      html += "<tr><td>" + esc(p[0]) + "</td><td>" + p[1] + "</td><td>" +
+              (100 * p[1] / a.total).toFixed(1) + "%</td></tr>";
+    });
+    html += "</table><h3>Top talkers (by packet count)</h3><table><tr><th>Source</th><th>Packets</th></tr>";
+    talkers.slice(0, 5).forEach(function(t){
+      html += "<tr><td>" + esc(t[0]) + "</td><td>" + t[1] + "</td></tr>";
+    });
+    html += "</table>";
+    if(a.protocols["HTTP"])
+      html += '<div class="warnbox"><strong>HTTP seen in this capture (' + a.protocols["HTTP"] +
+              " packets).</strong> Plain HTTP is readable by anyone who can observe the traffic — check whether " +
+              "any of it is router management traffic, as in our lab finding (readable HTTP management stream " +
+              "on the Huawei K562e-10).</div>";
+    $("csv-results").innerHTML = html;
+    /* Animate bars from 0 to their widths. */
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      document.querySelectorAll("#csv-results .bar > div").forEach(function(bar){
+        bar.style.width = bar.getAttribute("data-w") + "%";
+      });
+    });});
+  }catch(err){
+    $("csv-results").innerHTML = "";
+    $("csv-error").innerHTML =
+      '<div class="error"><strong>Could not parse that CSV:</strong> ' + esc(err.message) + "</div>";
+  }
+}
+$("csv-file").addEventListener("change", function(ev){
+  var file = ev.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){ renderCsv(String(reader.result), file.name); };
+  reader.onerror = function(){
+    $("csv-error").innerHTML = '<div class="error">Could not read that file.</div>';
+  };
+  reader.readAsText(file);
+});
+/* Drag & drop onto the dropzone. */
+var drop = $("csv-drop");
+["dragenter", "dragover"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("drag"); });
+});
+["dragleave", "drop"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); });
+});
+drop.addEventListener("drop", function(e){
+  var file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){ renderCsv(String(reader.result), file.name); };
+  reader.readAsText(file);
+});
+/* Embedded copy of data/sample_wireshark_export.csv (synthetic). */
+var SAMPLE_CSV = "\"No.\",\"Time\",\"Source\",\"Destination\",\"Protocol\",\"Length\",\"Info\"\n1,\"0.658\",\"192.168.1.60\",\"192.168.1.50\",\"TLSv1.2\",128,\"Server Hello\"\n2,\"0.674\",\"192.168.1.50\",\"Broadcast\",\"ARP\",256,\"192.168.1.1 is at aa:bb:cc:dd:ee:ff\"\n3,\"0.922\",\"192.168.1.51\",\"Broadcast\",\"ARP\",74,\"192.168.1.1 is at aa:bb:cc:dd:ee:ff\"\n4,\"1.354\",\"192.168.1.51\",\"192.168.1.60\",\"DNS\",42,\"Standard query A example.lab\"\n5,\"1.477\",\"192.168.1.60\",\"192.168.1.51\",\"TCP\",74,\"51514 -> 443 [PSH, ACK] Len=120\"\n6,\"1.809\",\"192.168.1.60\",\"192.168.1.1\",\"HTTP\",1024,\"GET / HTTP/1.1\"\n7,\"1.836\",\"192.168.1.51\",\"192.168.1.1\",\"HTTP\",42,\"HTTP/1.1 200 OK (text/html)\"\n8,\"2.227\",\"192.168.1.60\",\"192.168.1.51\",\"DNS\",42,\"Standard query A example.lab\"\n9,\"2.379\",\"192.168.1.1\",\"192.168.1.60\",\"DNS\",42,\"Standard query response A 192.168.1.1\"\n10,\"2.958\",\"192.168.1.60\",\"192.168.1.50\",\"QUIC\",512,\"Initial, SCID=synthetic\"\n11,\"3.014\",\"192.168.1.51\",\"192.168.1.50\",\"HTTP\",60,\"GET / HTTP/1.1\"\n12,\"3.713\",\"192.168.1.50\",\"192.168.1.51\",\"TCP\",74,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n13,\"4.482\",\"192.168.1.51\",\"192.168.1.50\",\"UDP\",74,\"123 -> 123 NTP Version 4, client\"\n14,\"4.844\",\"192.168.1.1\",\"192.168.1.51\",\"UDP\",128,\"123 -> 123 NTP Version 4, client\"\n15,\"5.305\",\"192.168.1.50\",\"192.168.1.60\",\"DNS\",1400,\"Standard query A example.lab\"\n16,\"6.024\",\"192.168.1.1\",\"192.168.1.51\",\"TCP\",1400,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n17,\"6.659\",\"192.168.1.50\",\"192.168.1.51\",\"DNS\",60,\"Standard query response A 192.168.1.1\"\n18,\"6.674\",\"192.168.1.1\",\"192.168.1.60\",\"QUIC\",1400,\"Initial, SCID=synthetic\"\n19,\"6.885\",\"192.168.1.51\",\"192.168.1.50\",\"HTTP\",74,\"HTTP/1.1 200 OK (text/html)\"\n20,\"7.526\",\"192.168.1.51\",\"Broadcast\",\"ARP\",512,\"Who has 192.168.1.1? Tell 192.168.1.50\"\n21,\"7.808\",\"192.168.1.60\",\"192.168.1.50\",\"DNS\",1400,\"Standard query A example.lab\"\n22,\"8.303\",\"192.168.1.1\",\"192.168.1.51\",\"TCP\",128,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n23,\"9.076\",\"192.168.1.1\",\"Broadcast\",\"ARP\",256,\"Who has 192.168.1.1? Tell 192.168.1.50\"\n24,\"9.169\",\"192.168.1.1\",\"192.168.1.51\",\"QUIC\",42,\"Handshake, DCID=synthetic\"\n25,\"9.343\",\"192.168.1.1\",\"192.168.1.50\",\"DNS\",1400,\"Standard query response A 192.168.1.1\"\n26,\"9.864\",\"192.168.1.1\",\"192.168.1.51\",\"UDP\",1024,\"123 -> 123 NTP Version 4, client\"\n27,\"9.889\",\"192.168.1.51\",\"192.168.1.50\",\"QUIC\",256,\"Handshake, DCID=synthetic\"\n28,\"10.436\",\"192.168.1.51\",\"192.168.1.1\",\"TCP\",1400,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n29,\"10.552\",\"192.168.1.60\",\"192.168.1.1\",\"TCP\",128,\"51514 -> 443 [PSH, ACK] Len=120\"\n30,\"11.069\",\"192.168.1.51\",\"192.168.1.60\",\"DNS\",128,\"Standard query A example.lab\"\n31,\"11.692\",\"192.168.1.1\",\"192.168.1.60\",\"HTTP\",74,\"GET / HTTP/1.1\"\n32,\"11.900\",\"192.168.1.60\",\"Broadcast\",\"ARP\",1024,\"192.168.1.1 is at aa:bb:cc:dd:ee:ff\"\n33,\"12.548\",\"192.168.1.1\",\"Broadcast\",\"ARP\",60,\"Who has 192.168.1.1? Tell 192.168.1.50\"\n34,\"12.746\",\"192.168.1.50\",\"192.168.1.60\",\"TCP\",512,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n35,\"13.302\",\"192.168.1.50\",\"Broadcast\",\"ARP\",128,\"Who has 192.168.1.1? Tell 192.168.1.50\"\n36,\"13.917\",\"192.168.1.51\",\"192.168.1.1\",\"UDP\",256,\"123 -> 123 NTP Version 4, client\"\n37,\"14.509\",\"192.168.1.50\",\"192.168.1.1\",\"HTTP\",256,\"GET / HTTP/1.1\"\n38,\"14.979\",\"192.168.1.51\",\"192.168.1.1\",\"UDP\",512,\"5353 -> 5353 Len=64\"\n39,\"15.512\",\"192.168.1.50\",\"192.168.1.60\",\"TLSv1.2\",128,\"Application Data\"\n40,\"16.289\",\"192.168.1.1\",\"192.168.1.50\",\"QUIC\",128,\"Handshake, DCID=synthetic\"\n41,\"17.064\",\"192.168.1.50\",\"192.168.1.1\",\"TLSv1.2\",42,\"Application Data\"\n42,\"17.652\",\"192.168.1.51\",\"192.168.1.1\",\"DNS\",128,\"Standard query A example.lab\"\n43,\"18.099\",\"192.168.1.51\",\"192.168.1.1\",\"DNS\",42,\"Standard query response A 192.168.1.1\"\n44,\"18.140\",\"192.168.1.60\",\"192.168.1.51\",\"HTTP\",512,\"GET / HTTP/1.1\"\n45,\"18.340\",\"192.168.1.51\",\"Broadcast\",\"ARP\",512,\"192.168.1.1 is at aa:bb:cc:dd:ee:ff\"\n46,\"19.055\",\"192.168.1.1\",\"192.168.1.60\",\"DNS\",1400,\"Standard query A example.lab\"\n47,\"19.339\",\"192.168.1.1\",\"192.168.1.51\",\"DNS\",128,\"Standard query A example.lab\"\n48,\"19.685\",\"192.168.1.60\",\"192.168.1.51\",\"TCP\",1400,\"51514 -> 443 [PSH, ACK] Len=120\"\n49,\"19.835\",\"192.168.1.1\",\"192.168.1.60\",\"TCP\",42,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n50,\"20.384\",\"192.168.1.51\",\"Broadcast\",\"ARP\",1024,\"192.168.1.1 is at aa:bb:cc:dd:ee:ff\"\n51,\"20.777\",\"192.168.1.60\",\"192.168.1.50\",\"TLSv1.2\",512,\"Client Hello\"\n52,\"21.413\",\"192.168.1.1\",\"192.168.1.50\",\"DNS\",256,\"Standard query A example.lab\"\n53,\"22.054\",\"192.168.1.1\",\"192.168.1.60\",\"TCP\",1400,\"51514 -> 443 [PSH, ACK] Len=120\"\n54,\"22.562\",\"192.168.1.50\",\"192.168.1.51\",\"TCP\",1024,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n55,\"23.336\",\"192.168.1.51\",\"192.168.1.60\",\"HTTP\",256,\"GET / HTTP/1.1\"\n56,\"23.539\",\"192.168.1.50\",\"192.168.1.51\",\"TCP\",256,\"51514 -> 443 [PSH, ACK] Len=120\"\n57,\"23.592\",\"192.168.1.60\",\"192.168.1.1\",\"QUIC\",1024,\"Initial, SCID=synthetic\"\n58,\"23.731\",\"192.168.1.60\",\"192.168.1.50\",\"QUIC\",256,\"Handshake, DCID=synthetic\"\n59,\"24.193\",\"192.168.1.50\",\"192.168.1.1\",\"QUIC\",42,\"Handshake, DCID=synthetic\"\n60,\"24.718\",\"192.168.1.50\",\"192.168.1.51\",\"HTTP\",60,\"HTTP/1.1 200 OK (text/html)\"\n61,\"25.356\",\"192.168.1.51\",\"192.168.1.1\",\"UDP\",512,\"5353 -> 5353 Len=64\"\n62,\"25.594\",\"192.168.1.50\",\"192.168.1.51\",\"HTTP\",74,\"HTTP/1.1 200 OK (text/html)\"\n63,\"25.760\",\"192.168.1.50\",\"Broadcast\",\"ARP\",128,\"Who has 192.168.1.1? Tell 192.168.1.50\"\n64,\"25.788\",\"192.168.1.50\",\"192.168.1.51\",\"TCP\",42,\"443 -> 51514 [ACK] Seq=1 Ack=1 Win=65535 Len=0\"\n";
+$("csv-sample").addEventListener("click", function(){
+  renderCsv(SAMPLE_CSV, "synthetic sample (data/sample_wireshark_export.csv) — not a real capture");
+});
+
+/* ---------- 6. Printable summary ---------- */
+$("print-btn").addEventListener("click", function(){
+  var s = checklistState();
+  var html = "<h1>CS 353 Group 06 — Wi-Fi Security Assessment Summary</h1>" +
+    "<p>Muhammad Hassan (Group Leader), Muhammad Ilyas · NUST Balochistan Campus<br>" +
+    "Authorized lab assessment only. Generated " + esc(new Date().toLocaleString()) + ".</p>";
+  if(lastAssessment){
+    var d = lastAssessment;
+    html += "<h2>Router assessment — " + esc(d.ip) + "</h2>" +
+      "<p>Risk score: <strong>" + d.risk.score + " / 100 (" + esc(d.risk.label) + ")</strong></p>" +
+      "<table><tr><th>Port</th><th>Service</th><th>Status</th></tr>";
+    d.ports.forEach(function(p){
+      html += "<tr><td>" + p.port + "</td><td>" + esc(p.service) + "</td><td>" +
+              (p.open ? "OPEN" : "not open") + "</td></tr>";
+    });
+    html += "</table><h2>Findings</h2><ul>";
+    d.findings.forEach(function(f){
+      html += "<li><strong>[" + esc(f.severity) + "] " + esc(f.title) + "</strong> — " + esc(f.detail) + "</li>";
+    });
+    html += "</ul>";
+  } else {
+    html += "<h2>Router assessment</h2><p>No assessment run yet in this session.</p>";
+  }
+  html += "<h2>Secure AP checklist — " + s.done + " / " + s.total + " (" + s.pct + "%)</h2><ul>";
+  var boxes = checklistEl.querySelectorAll("input[type=checkbox]");
+  CHECKLIST.forEach(function(text, i){
+    html += "<li>" + (boxes[i].checked ? "☑" : "☐") + " " + esc(text) + "</li>";
+  });
+  html += "</ul><p>Lab context: Huawei K562e-10, WPA2-PSK on 2.4/5 GHz; key finding was a readable HTTP " +
+          "management stream (unencrypted HTTP admin). No WPA2 handshake was captured — the dashboard " +
+          "handshake view is a labelled simulation. Limits: few ports, one private IP, no login attempts.</p>";
+  $("print-summary").innerHTML = html;
+  window.print();
+});
+</script>
+</body>
+</html>
